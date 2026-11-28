@@ -1,16 +1,20 @@
 {
-  "name": "minimi-agent",
-  "version": "0.1.0",
+  "name": "mine-agent",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "concurrently -n WEB,DAEMON -c cyan,yellow \"npm run dev:web\" \"npm run dev:daemon\"",
+    "dev:web": "next dev",
+    "dev:daemon": "tsx watch daemon/index.ts",
     "build": "next build",
-    "start": "next start",
+    "start": "concurrently -n WEB,DAEMON -c cyan,yellow \"next start\" \"tsx daemon/index.ts\"",
     "lint": "eslint"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@mozilla/readability": "^0.6.0",
+    "ansi-to-react": "^6.1.5",
     "better-sqlite3": "^13.0.3",
     "chrono-node": "^2.10.3",
     "clsx": "^2.1.1",
@@ -23,9 +27,10 @@
     "react-dom": "19.3.0",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
-    "siftweb": "^1.0.2",
+    "shiki": "^4.6.0",
     "tailwind-merge": "^3.7.0",
-    "turndown": "^7.2.5"
+    "turndown": "^7.2.5",
+    "zod": "^3.25.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
@@ -35,10 +40,12 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/turndown": "^5.0.6",
+    "concurrently": "^10.0.7",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "postcss": "^8.5.32",
     "tailwindcss": "^4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

@@ -92,7 +92,7 @@ function PromptInput({
 <div
           onClick={handleClick}
           className={cn(
-            "cursor-text rounded-[20px] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-4 py-3.5 transition-all duration-200 focus-within:border-[var(--border-strong)]",
+            "composer-shell cursor-text rounded-[20px] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-4 py-3.5 focus-within:border-[var(--border-strong)]",
             disabled && "cursor-not-allowed opacity-60",
             className
           )}

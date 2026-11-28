@@ -106,7 +106,7 @@ export const AnimatedThemeToggler = ({
       const nextThemeStr = nextIsDark ? "dark" : "light";
       document.documentElement.classList.toggle("dark", nextIsDark);
       document.documentElement.setAttribute("data-theme", nextThemeStr);
-      localStorage.setItem("minimi-theme", nextThemeStr);
+      localStorage.setItem("mine-agent-theme", nextThemeStr);
       if (isControlled) {
         onThemeChange?.(nextThemeStr);
       } else {

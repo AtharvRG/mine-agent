@@ -20,9 +20,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "minimi — Temporal Web Research System",
+  title: "Mine — Local Autonomous Workspace",
   description:
-    "Autonomous web search agent with hybrid temporal, lexical, and vector episodic memory.",
+    "MineAI local autonomous workspace with BrowserOS neo MCP, Python/Go sandbox, strict Context Vault, and Scratch-style Playbooks.",
 };
 
 export default function RootLayout({

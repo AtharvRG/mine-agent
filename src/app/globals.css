@@ -14,6 +14,12 @@ html.dark,
   --muted-foreground: #6e6c66;
   --border-hairline: rgba(244, 241, 234, 0.09);
   --border-strong: rgba(244, 241, 234, 0.22);
+  --surface-sheen: rgba(244, 241, 234, 0.05);
+
+  /* Studio motion curves */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-studio: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-tactile: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 html:not(.dark)[data-theme="light"],
@@ -29,6 +35,7 @@ html:not(.dark)[data-theme="light"],
   --muted-foreground: #8c8980;
   --border-hairline: rgba(20, 20, 19, 0.1);
   --border-strong: rgba(20, 20, 19, 0.25);
+  --surface-sheen: rgba(20, 20, 19, 0.035);
 }
 
 body {
@@ -46,7 +53,6 @@ body {
   font-family: var(--font-mono), monospace;
 }
 
-/* Hide scrollbar while keeping element scrollable */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -55,7 +61,10 @@ body {
   display: none;
 }
 
-/* TextShimmer animation */
+/* ============================================================================
+   BOUTIQUE STUDIO MICRO-ANIMATION KEYFRAMES
+   ============================================================================ */
+
 @keyframes shimmer {
   0% {
     background-position: 100% 0;
@@ -65,11 +74,10 @@ body {
   }
 }
 
-/* 60fps Choreographed Reveal Animations */
 @keyframes revealUp {
   0% {
     opacity: 0;
-    transform: translate3d(0, 12px, 0);
+    transform: translate3d(0, 10px, 0);
   }
   100% {
     opacity: 1;
@@ -77,12 +85,171 @@ body {
   }
 }
 
-.animate-reveal-up {
-  animation: revealUp 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+@keyframes studioReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
 }
 
-/* CRITICAL: Freeze individual element transitions during View Transition
-   so buttons, borders, and backgrounds change in 100% lockstep with the clip-path wave */
+@keyframes studioScaleIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes studioPopoverIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes studioBackdropIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.animate-reveal-up {
+  animation: revealUp 460ms var(--ease-studio) both;
+}
+
+.animate-studio-reveal {
+  animation: studioReveal 420ms var(--ease-expo) both;
+}
+
+.animate-studio-modal {
+  animation: studioScaleIn 340ms var(--ease-expo) both;
+}
+
+.animate-studio-popover {
+  animation: studioPopoverIn 220ms var(--ease-expo) both;
+}
+
+.animate-studio-backdrop {
+  animation: studioBackdropIn 240ms ease-out both;
+}
+
+/* Concentric living dot for live BrowserOS / active runs */
+.status-dot-live {
+  position: relative;
+}
+.status-dot-live::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: pulseRing 2.4s var(--ease-expo) infinite;
+}
+
+/* Smooth Grid-Row Collapsible (0fr <-> 1fr, zero layout snap) */
+.studio-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 280ms var(--ease-studio),
+    opacity 220ms ease-out;
+}
+.studio-collapse[data-state="open"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.studio-collapse > .studio-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Tactile micro-press for buttons & pills */
+.tactile-press {
+  transition:
+    transform 160ms var(--ease-tactile),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 220ms ease;
+}
+.tactile-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Subtle top specular hairline on elevated modals & cards */
+.studio-surface {
+  box-shadow:
+    inset 0 1px 0 var(--surface-sheen),
+    0 20px 50px -24px rgba(0, 0, 0, 0.45);
+}
+
+/* Composer luminous focus halo */
+.composer-shell {
+  transition:
+    border-color 240ms var(--ease-studio),
+    box-shadow 280ms var(--ease-studio),
+    background-color 200ms ease;
+}
+.composer-shell:focus-within {
+  box-shadow:
+    0 0 0 1px var(--border-strong),
+    0 12px 32px -18px rgba(0, 0, 0, 0.45);
+}
+
+/* Editorial link underline draw */
+.editorial-link {
+  position: relative;
+}
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 280ms var(--ease-expo);
+}
+.editorial-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Freeze individual element transitions during View Transition theme wave */
 html[data-magicui-theme-vt="active"] *,
 html[data-magicui-theme-vt="active"] *::before,
 html[data-magicui-theme-vt="active"] *::after {
@@ -98,6 +265,17 @@ html[data-magicui-theme-vt="active"] *::after {
 html[data-magicui-theme-vt="active"]::view-transition-group(root) {
   animation-duration: var(--magicui-theme-toggle-vt-duration);
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Respect accessibility motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Global scrollbar */

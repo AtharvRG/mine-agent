@@ -17,12 +17,14 @@ export interface CollapsibleProps extends React.ComponentProps<"div"> {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  asChild?: boolean;
 }
 
 export function Collapsible({
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
+  asChild = false,
   children,
   className,
   ...props
@@ -37,15 +39,27 @@ export function Collapsible({
     onOpenChange?.(next);
   };
 
+  const state = isOpen ? "open" : "closed";
+
+  if (asChild && React.isValidElement(children)) {
+    const child = children as React.ReactElement<Record<string, unknown>>;
+    return (
+      <CollapsibleContext.Provider
+        value={{ open: isOpen, onOpenChange: handleOpenChange }}
+      >
+        {React.cloneElement(child, {
+          "data-state": state,
+          className: cn("group", className, child.props.className as string),
+        })}
+      </CollapsibleContext.Provider>
+    );
+  }
+
   return (
     <CollapsibleContext.Provider
       value={{ open: isOpen, onOpenChange: handleOpenChange }}
     >
-      <div
-        data-state={isOpen ? "open" : "closed"}
-        className={cn("group", className)}
-        {...props}
-      >
+      <div data-state={state} className={cn("group", className)} {...props}>
         {children}
       </div>
     </CollapsibleContext.Provider>
@@ -56,14 +70,31 @@ export function CollapsibleTrigger({
   children,
   className,
   onClick,
+  asChild = false,
   ...props
-}: React.ComponentProps<"button">) {
+}: React.ComponentProps<"button"> & { asChild?: boolean }) {
   const { open, onOpenChange } = useContext(CollapsibleContext);
+  const state = open ? "open" : "closed";
+
+  if (asChild && React.isValidElement(children)) {
+    const child = children as React.ReactElement<Record<string, unknown>>;
+    const existingClick = child.props.onClick as
+      | React.MouseEventHandler
+      | undefined;
+    return React.cloneElement(child, {
+      "data-state": state,
+      onClick: (e: React.MouseEvent) => {
+        onOpenChange(!open);
+        existingClick?.(e);
+        onClick?.(e as React.MouseEvent<HTMLButtonElement>);
+      },
+    });
+  }
 
   return (
     <button
       type="button"
-      data-state={open ? "open" : "closed"}
+      data-state={state}
       onClick={(e) => {
         onOpenChange(!open);
         onClick?.(e);
@@ -79,18 +110,31 @@ export function CollapsibleTrigger({
 export function CollapsibleContent({
   children,
   className,
+  asChild = false,
   ...props
-}: React.ComponentProps<"div">) {
+}: React.ComponentProps<"div"> & { asChild?: boolean }) {
   const { open } = useContext(CollapsibleContext);
-  if (!open) return null;
+  const state = open ? "open" : "closed";
+
+  if (asChild && React.isValidElement(children)) {
+    const child = children as React.ReactElement<Record<string, unknown>>;
+    return (
+      <div data-state={state} className="studio-collapse" aria-hidden={!open}>
+        <div className="studio-collapse-inner">
+          {React.cloneElement(child, {
+            "data-state": state,
+            className: cn(className, child.props.className as string),
+          })}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div
-      data-state={open ? "open" : "closed"}
-      className={cn(" transition-all duration-150 ease-out", className)}
-      {...props}
-    >
-      {children}
+    <div data-state={state} className="studio-collapse" aria-hidden={!open}>
+      <div className={cn("studio-collapse-inner", className)} {...props}>
+        {children}
+      </div>
     </div>
   );
 }

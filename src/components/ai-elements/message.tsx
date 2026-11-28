@@ -16,6 +16,7 @@ import {
   InlineCitationSource,
   InlineCitationQuote,
 } from "./inline-citation";
+import { CodeBlock } from "./code-block";
 
 export interface CitationItem {
   number: string;
@@ -139,13 +140,16 @@ export function MessageResponse({
               {aChildren}
             </a>
           ),
+          pre: ({ children: preChildren }) => <>{preChildren}</>,
           code: ({ className: codeClass, children: cChildren }) => {
-            const isBlock = codeClass?.includes("language-");
-            if (isBlock) {
+            const match = /language-([^\s]+)/.exec(codeClass || "");
+            const rawText = String(cChildren ?? "").replace(/\n$/, "");
+            if (match || rawText.includes("\n")) {
               return (
-                <pre className="bg-[var(--bg-elevated)] border border-[var(--border-hairline)] rounded-xl p-4 overflow-x-auto my-4 text-[13px] leading-6 font-tech text-[var(--fg-primary)]">
-                  <code>{cChildren}</code>
-                </pre>
+                <CodeBlock
+                  code={rawText}
+                  language={match ? match[1] : "text"}
+                />
               );
             }
             return (

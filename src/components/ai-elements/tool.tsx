@@ -12,8 +12,11 @@ import {
 export type ToolExecutionState =
   | "input-streaming"
   | "input-available"
+  | "approval-requested"
+  | "approval-responded"
   | "output-available"
-  | "output-error";
+  | "output-error"
+  | "output-denied";
 
 const ToolContext = createContext<{ open: boolean; setOpen: (v: boolean) => void }>({
   open: false,
@@ -25,23 +28,31 @@ export function getStatusBadge(state: ToolExecutionState) {
     case "input-streaming":
     case "input-available":
       return (
-        <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 text-[10px] font-medium text-amber-300">
-          <Loader2Icon className="size-3 animate-spin" />
-          Running
+        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-pill)] border border-[var(--border-hairline)] px-2 py-0.5 font-tech text-[10px] text-[var(--fg-secondary)]">
+          <Loader2Icon className="size-2.5 animate-spin" />
+          RUNNING
+        </span>
+      );
+    case "approval-requested":
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 font-tech text-[10px] text-amber-400">
+          WAITING APPROVAL
         </span>
       );
     case "output-available":
+    case "approval-responded":
       return (
-        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
-          <CheckCircle2Icon className="size-3" />
-          Completed
+        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-pill)] border border-[var(--border-hairline)] px-2 py-0.5 font-tech text-[10px] text-[var(--fg-primary)]">
+          <CheckCircle2Icon className="size-2.5" />
+          DONE
         </span>
       );
     case "output-error":
+    case "output-denied":
       return (
-        <span className="inline-flex items-center gap-1 rounded-md bg-red-500/10 border border-red-500/30 px-2 py-0.5 text-[10px] font-medium text-red-300">
-          <AlertCircleIcon className="size-3" />
-          Error
+        <span className="inline-flex items-center gap-1 rounded-full bg-red-500/10 border border-red-500/30 px-2 py-0.5 font-tech text-[10px] text-red-400">
+          <AlertCircleIcon className="size-2.5" />
+          {state === "output-denied" ? "DENIED" : "ERROR"}
         </span>
       );
   }
@@ -60,7 +71,7 @@ export function Tool({
   return (
     <ToolContext.Provider value={{ open, setOpen }}>
       <div
-        className={`rounded-xl border border-zinc-800/90 bg-zinc-950/80 overflow-hidden ${className}`}
+        className={`rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] overflow-hidden ${className}`}
       >
         {children}
       </div>
@@ -82,17 +93,17 @@ export function ToolHeader({
     <button
       type="button"
       onClick={() => setOpen(!open)}
-      className="flex w-full items-center justify-between px-3.5 py-2 text-xs hover:bg-zinc-900/60 transition cursor-pointer"
+      className="flex w-full items-center justify-between px-3.5 py-2.5 text-xs hover:bg-[var(--bg-pill)] transition cursor-pointer"
     >
       <div className="flex items-center gap-2">
-        <WrenchIcon className="size-3.5 text-sky-400" />
-        <span className="font-mono font-medium text-zinc-200">
+        <WrenchIcon className="size-3.5 text-[var(--fg-secondary)]" />
+        <span className="font-tech font-medium text-[var(--fg-primary)]">
           {title || type}
         </span>
         {getStatusBadge(state)}
       </div>
       <ChevronDownIcon
-        className={`size-3.5 text-zinc-500 transition-transform ${
+        className={`size-3.5 text-[var(--fg-muted)] transition-transform ${
           open ? "rotate-180" : ""
         }`}
       />
@@ -104,7 +115,7 @@ export function ToolContent({ children }: { children: React.ReactNode }) {
   const { open } = useContext(ToolContext);
   if (!open) return null;
   return (
-    <div className="border-t border-zinc-900 p-3 space-y-2.5 text-xs">
+    <div className="border-t border-[var(--border-hairline)] p-3 space-y-2.5 text-xs">
       {children}
     </div>
   );
@@ -113,10 +124,10 @@ export function ToolContent({ children }: { children: React.ReactNode }) {
 export function ToolInput({ input }: { input: unknown }) {
   return (
     <div>
-      <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">
-        Tool Input Parameters
+      <div className="font-tech text-[10px] uppercase tracking-wider text-[var(--fg-muted)] mb-1">
+        Input Parameters
       </div>
-      <pre className="rounded-lg border border-zinc-800 bg-zinc-900/90 p-2.5 font-mono text-[11px] text-zinc-300 overflow-x-auto">
+      <pre className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-2.5 font-tech text-[11px] text-[var(--fg-secondary)] overflow-x-auto">
         {JSON.stringify(input, null, 2)}
       </pre>
     </div>
@@ -132,15 +143,15 @@ export function ToolOutput({
 }) {
   return (
     <div>
-      <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">
-        Tool Output
+      <div className="font-tech text-[10px] uppercase tracking-wider text-[var(--fg-muted)] mb-1">
+        Output
       </div>
       {errorText ? (
-        <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-2.5 text-xs text-red-300">
+        <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-2.5 text-xs text-red-400">
           {errorText}
         </div>
       ) : (
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-2.5 text-xs text-zinc-300">
+        <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-2.5 text-xs text-[var(--fg-secondary)]">
           {output}
         </div>
       )}

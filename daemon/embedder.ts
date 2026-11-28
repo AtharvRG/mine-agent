@@ -5,11 +5,9 @@ import {
   type FeatureExtractionPipeline,
 } from "@huggingface/transformers";
 
-// Cache the quantized ONNX model inside the project folder so everything stays local
 env.cacheDir = path.join(process.cwd(), ".models");
 env.allowLocalModels = true;
 
-// IBM Granite R2 Small English ONNX (384-dim, low RAM, fast CPU inference)
 const EMBED_MODEL_ID = "onnx-community/granite-embedding-small-english-r2-ONNX";
 
 let extractorPromise: Promise<FeatureExtractionPipeline> | null = null;
@@ -17,9 +15,12 @@ let extractorPromise: Promise<FeatureExtractionPipeline> | null = null;
 async function getExtractor(): Promise<FeatureExtractionPipeline> {
   if (!extractorPromise) {
     extractorPromise = pipeline("feature-extraction", EMBED_MODEL_ID, {
-      dtype: "q8", // 8-bit quantized for fast laptop CPU execution & low RAM
+      dtype: "q8",
     }).catch((err: unknown) => {
-      console.error("Failed to load Granite R2 ONNX, falling back to MiniLM:", err);
+      console.error(
+        "[mine-daemon] Failed to load Granite-R2 ONNX, falling back to MiniLM:",
+        err
+      );
       return pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2", {
         dtype: "q8",
       });
@@ -32,10 +33,11 @@ export async function embedText(text: string): Promise<number[]> {
   try {
     const extractor = await getExtractor();
     const clean = text.slice(0, 2000).replace(/\s+/g, " ").trim();
+    if (!clean) return [];
     const output = await extractor(clean, { pooling: "mean", normalize: true });
     return Array.from(output.data as Float32Array);
   } catch (err: unknown) {
-    console.warn("Local embedding fallback triggered:", err);
+    console.warn("[mine-daemon] Local embedding skipped:", err);
     return [];
   }
 }
@@ -46,5 +48,5 @@ export function cosineSimilarity(a: number[], b: number[]): number {
   for (let i = 0; i < a.length; i++) {
     dot += a[i] * b[i];
   }
-  return dot; // Already L2-normalized
+  return dot;
 }

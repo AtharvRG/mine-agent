@@ -1,5 +1,3 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
 # dependencies
 /node_modules
 /.pnp
@@ -16,9 +14,8 @@
 # next.js
 /.next/
 /out/
-
-# production
 /build
+next-env.d.ts
 
 # misc
 .DS_Store
@@ -30,21 +27,24 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files
 .env
 .env*.local
 
-# local runtime SQLite database & WAL files
+# local runtime SQLite database, WAL files, and AES-256-GCM keyfile
 /data/*.db
 /data/*.db-shm
 /data/*.db-wal
+/data/.master.key
+/data/vault/
 
-# local cached HuggingFace ONNX models (auto-downloaded at runtime)
+# local agent workspaces & Python sandbox venv
+/workspace/
+/sandbox/.venv/
+
+# local cached HuggingFace ONNX models
 /.models/
 
-# vercel
+# vercel / ts
 .vercel
-
-# typescript
 *.tsbuildinfo
-next-env.d.ts
